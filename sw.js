@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tuwoto-v84'; 
+const CACHE_NAME = 'tuwoto-v85'; 
 const urlsToCache = [
   './',
   './index.html',
