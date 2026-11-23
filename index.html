@@ -1,3 +1,4 @@
+<!-- ========== AWAL BAGIAN 1 (head, CSS, tampilan utama) ========== -->
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -490,6 +491,16 @@
               <div class="dasbor-kotak" style="border-top:4px solid #f59e0b;"><div class="label">Sedang</div><div class="angka" id="dasborSedang" style="color:#f59e0b;">-</div></div>
               <div class="dasbor-kotak" style="border-top:4px solid #10b981;"><div class="label">Rendah</div><div class="angka" id="dasborRendah" style="color:#10b981;">-</div></div>
             </div>
+
+            <!-- BLOK PERSETUJUAN LAPORAN (ACC) -->
+            <div class="dasbor-judul" style="margin: 14px 0 8px 0; font-size: 13px;"><span>Persetujuan laporan (ACC)</span></div>
+            <div class="dasbor-grid">
+              <div class="dasbor-kotak"><div class="label">Menunggu ACC (saat ini)</div><div class="angka" id="dasborMenunggu" style="color:#b45309;">-</div></div>
+              <div class="dasbor-kotak"><div class="label">Rata-rata waktu tunggu</div><div class="angka" id="dasborRataTunggu" style="font-size:16px;">-</div></div>
+              <div class="dasbor-kotak"><div class="label">Tercepat</div><div class="angka" id="dasborCepat" style="font-size:16px;">-</div></div>
+              <div class="dasbor-kotak"><div class="label">Terlama</div><div class="angka" id="dasborLama" style="font-size:16px;">-</div></div>
+            </div>
+
             <small class="hint" id="dasborInfo" style="margin-top:10px;"></small>
           </div>
         </div>
@@ -527,6 +538,9 @@
     </div>
   </div>
 </div>
+<!-- ========== AKHIR BAGIAN 1 ========== -->
+  <!-- ========== AWAL BAGIAN 2 (modal, panduan, library, awal JavaScript) ========== -->
+
 <!-- SEMUA MODAL -->
 <div id="modalSelect" class="modal-overlay" style="z-index: 20000 !important;" onclick="if(event.target===this) tutupCustomSelect()">
   <div class="modal-content" style="text-align: left; padding: 0; border-radius: 16px; z-index: 20001;">
@@ -1073,7 +1087,10 @@ async function dukungLaporan(id, btnElement) {
   if (updateError) { showToast("Gagal update: " + updateError.message, "error"); btnElement.innerHTML = originalText; btnElement.disabled = false; }
   else { votedIds.add(id); btnElement.innerHTML = `👋 Didukung (${newDukungan})`; btnElement.classList.add('voted'); confetti({ particleCount: 30, spread: 40, origin: { y: 0.8 } }); showToast("Terima kasih! Laporan ini makin kritis.", "success"); ambilData(); }
 }
-  // ============ FUNGSI UI LAINNYA ============
+// ========== AKHIR BAGIAN 2 ==========
+  // ========== AWAL BAGIAN 3 (fungsi UI, form TPA/Bank, autentikasi, dasbor admin) ==========
+
+// ============ FUNGSI UI LAINNYA ============
 function toggleSheet() {
   const sheet = document.getElementById('bottomSheet'); const laporBtn = document.getElementById('laporBtn');
   sheet.classList.toggle('expanded'); const isExpanded = sheet.classList.contains('expanded');
@@ -1462,6 +1479,18 @@ function pad2(n) { return n < 10 ? '0' + n : String(n); }
 function geserHari(tgl, n) { const d = new Date(tgl + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
 function keIsoWita(tgl) { return new Date(tgl + 'T00:00:00+08:00').toISOString(); }
 
+// Mengubah milidetik menjadi tulisan seperti "2 jam 40 mnt" atau "1 hari 3 jam"
+function formatDurasi(ms) {
+  if (ms === null || ms === undefined || isNaN(ms)) return '-';
+  const menit = Math.round(ms / 60000);
+  if (menit < 1) return 'kurang dari 1 mnt';
+  if (menit < 60) return menit + ' mnt';
+  const jam = Math.floor(menit / 60), sisaMenit = menit % 60;
+  if (jam < 24) return jam + ' jam' + (sisaMenit ? ' ' + sisaMenit + ' mnt' : '');
+  const hari = Math.floor(jam / 24), sisaJam = jam % 24;
+  return hari + ' hari' + (sisaJam ? ' ' + sisaJam + ' jam' : '');
+}
+
 function rentangDasbor() {
   const hariIni = hariIniWita();
   let mulai, akhir, label;
@@ -1505,7 +1534,7 @@ function inisialisasiDasbor() {
 
 async function muatDasbor() {
   if (!isAdmin) return;
-  ['dasborTotal', 'dasborAktif', 'dasborMasuk', 'dasborSelesai', 'dasborTinggi', 'dasborSedang', 'dasborRendah'].forEach(function(id) { document.getElementById(id).textContent = '...'; });
+  ['dasborTotal', 'dasborAktif', 'dasborMasuk', 'dasborSelesai', 'dasborTinggi', 'dasborSedang', 'dasborRendah', 'dasborMenunggu', 'dasborRataTunggu', 'dasborCepat', 'dasborLama'].forEach(function(id) { document.getElementById(id).textContent = '...'; });
   const r = rentangDasbor();
   const awal = keIsoWita(r.mulai), akhir = keIsoWita(r.akhir);
   const info = document.getElementById('dasborInfo');
@@ -1514,10 +1543,13 @@ async function muatDasbor() {
   const hasil = await Promise.all([
     supabaseClient.from('profiles').select('id', { count: 'exact', head: true }).or('role.is.null,role.neq.admin'),
     supabaseClient.from('aktivitas_harian').select('user_id').gte('tanggal', r.mulai).lt('tanggal', r.akhir).limit(10000),
-    supabaseClient.from('titik_sampah').select('kritis,status').eq('kategori', 'krisis').gte('created_at', awal).lt('created_at', akhir).limit(10000)
+    supabaseClient.from('titik_sampah').select('kritis,status').eq('kategori', 'krisis').gte('created_at', awal).lt('created_at', akhir).limit(10000),
+    supabaseClient.from('titik_sampah').select('id', { count: 'exact', head: true }).eq('is_approved', false),
+    supabaseClient.from('titik_sampah').select('created_at,disetujui_pada').eq('kategori', 'krisis').gte('created_at', awal).lt('created_at', akhir).not('disetujui_pada', 'is', null).limit(10000)
   ]);
-  const hTotal = hasil[0], hAktif = hasil[1], hLaporan = hasil[2];
+  const hTotal = hasil[0], hAktif = hasil[1], hLaporan = hasil[2], hMenunggu = hasil[3], hTunggu = hasil[4];
   const gagal = [];
+  let jumlahTunggu = null;
 
   if (hTotal.error) { gagal.push('pengguna terdaftar'); document.getElementById('dasborTotal').textContent = '-'; }
   else { document.getElementById('dasborTotal').textContent = hTotal.count === null ? '-' : hTotal.count; }
@@ -1540,11 +1572,38 @@ async function muatDasbor() {
     document.getElementById('dasborRendah').textContent = rows.filter(function(x) { return x.kritis === 'Rendah'; }).length;
   }
 
+  // Menunggu ACC (kondisi saat ini, semua jenis data yang belum disetujui)
+  if (hMenunggu.error) { gagal.push('menunggu ACC'); document.getElementById('dasborMenunggu').textContent = '-'; }
+  else { document.getElementById('dasborMenunggu').textContent = hMenunggu.count === null ? '-' : hMenunggu.count; }
+
+  // Waktu tunggu persetujuan (laporan krisis yang dikirim pada periode ini dan sudah disetujui)
+  if (hTunggu.error) {
+    gagal.push('waktu ACC');
+    ['dasborRataTunggu', 'dasborCepat', 'dasborLama'].forEach(function(id) { document.getElementById(id).textContent = '-'; });
+  } else {
+    const w = [];
+    (hTunggu.data || []).forEach(function(x) {
+      const ms = new Date(x.disetujui_pada) - new Date(x.created_at);
+      if (!isNaN(ms) && ms >= 0) w.push(ms);
+    });
+    jumlahTunggu = w.length;
+    if (w.length === 0) {
+      ['dasborRataTunggu', 'dasborCepat', 'dasborLama'].forEach(function(id) { document.getElementById(id).textContent = '-'; });
+    } else {
+      const total = w.reduce(function(a, b) { return a + b; }, 0);
+      document.getElementById('dasborRataTunggu').textContent = formatDurasi(total / w.length);
+      document.getElementById('dasborCepat').textContent = formatDurasi(Math.min.apply(null, w));
+      document.getElementById('dasborLama').textContent = formatDurasi(Math.max.apply(null, w));
+    }
+  }
+
   if (gagal.length > 0) {
     info.style.color = '#b91c1c';
     info.textContent = 'Sebagian data belum bisa dimuat (' + gagal.join(', ') + '). Pastikan SQL pendukung di Supabase sudah dijalankan.';
   } else {
-    info.textContent = 'Periode: ' + r.label + ' (WITA). Pengguna terdaftar tidak menghitung admin. Pengguna aktif = membuka aplikasi dalam keadaan login. Rincian Tinggi, Sedang, Rendah dihitung dari laporan yang masuk pada periode ini.';
+    let teks = 'Periode: ' + r.label + ' (WITA). Pengguna terdaftar tidak menghitung admin. Pengguna aktif = membuka aplikasi dalam keadaan login. Rincian Tinggi, Sedang, Rendah dihitung dari laporan yang masuk pada periode ini. Menunggu ACC adalah kondisi saat ini.';
+    if (jumlahTunggu !== null) teks += ' Waktu tunggu dihitung dari ' + jumlahTunggu + ' laporan krisis pada periode ini yang sudah disetujui.';
+    info.textContent = teks;
   }
 }
 
@@ -1567,7 +1626,10 @@ supabaseClient.auth.onAuthStateChange(function(event, session) {
   if (event === 'SIGNED_IN') { currentUser = session.user; ambilDataUser().then(function() { updateUIProfil(); }); }
   else if (event === 'SIGNED_OUT') { currentUser = null; currentUserPoints = 0; currentUserRole = 'warga'; isAdmin = false; updateUIProfil(); }
 });
-  // ============ PETA & MARKER ============
+// ========== AKHIR BAGIAN 3 ==========
+  // ========== AWAL BAGIAN 4 (peta, marker, foto, ukuran tumpukan, tombol Lapor, penutup file) ==========
+
+// ============ PETA & MARKER ============
 function buatRute(lat, lng) {
   if (!navigator.geolocation) return;
   navigator.geolocation.getCurrentPosition(function(pos) {
@@ -1882,7 +1944,8 @@ document.getElementById('searchInput').addEventListener('input', function(e) { c
 document.getElementById('sortSelect').addEventListener('change', function(e) { currentSort = e.target.value; renderSemua(currentFilter); });
 document.getElementById('inKritis').addEventListener('change', perbaruiHintUkuran);
 
-async function setujuiData(id) { customConfirm("Setujui?", async function() { await supabaseClient.from('titik_sampah').update({ is_approved: true }).eq('id', id); showToast("Disetujui", "success"); ambilData(); }); }
+// Waktu persetujuan dicatat otomatis oleh Supabase (kolom disetujui_pada) lewat SQL, bukan dari sini.
+async function setujuiData(id) { customConfirm("Setujui?", async function() { const r = await supabaseClient.from('titik_sampah').update({ is_approved: true }).eq('id', id); if (r.error) { showToast("Gagal: " + r.error.message, "error"); return; } showToast("Disetujui", "success"); ambilData(); }); }
 async function tandaiSelesai(id) { customConfirm("Tandai selesai?", async function() { await supabaseClient.from('titik_sampah').update({ status: 'Sudah Ditangani' }).eq('id', id); showToast("Selesai", "success"); ambilData(); }); }
 async function hapusData(id) { customConfirm("Hapus data?", async function() { await supabaseClient.from('titik_sampah').delete().eq('id', id); showToast("Dihapus", "success"); ambilData(); }); }
 
@@ -2084,3 +2147,4 @@ supabaseClient.channel('schema-db-changes-sampah').on('postgres_changes', { even
 
 </body>
 </html>
+<!-- ========== AKHIR BAGIAN 4 ========== -->
