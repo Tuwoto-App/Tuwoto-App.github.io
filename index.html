@@ -1644,6 +1644,506 @@ function tampilkanTur() {
   ikonEl.style.background = s.bg; ikonEl.style.color = s.warna; ikonEl.innerHTML = ikonSvg(IKON_ISI[s.ikon], 36);
   document.getElementById('turJudul').innerText = s.judul;
   document.getElementById('turTeks').innerHTML = s.teks;
+<!-- ========== AWAL BAGIAN 2 (modal, panduan, library, awal JavaScript) ========== -->
+
+<!-- SEMUA MODAL -->
+<div id="modalSelect" class="modal-overlay" style="z-index: 20000 !important;" onclick="if(event.target===this) tutupCustomSelect()">
+  <div class="modal-content" style="text-align: left; padding: 0; border-radius: 16px; z-index: 20001;">
+    <div style="display:flex; justify-content:space-between; align-items:center; padding: 20px; border-bottom: 1px solid #e2e8f0;">
+      <h2 style="margin:0; font-size: 16px;" id="customSelectTitle">Pilih Opsi</h2>
+      <button onclick="tutupCustomSelect()" style="background:none; border:none; cursor:pointer; padding: 4px;"><i data-lucide="x"></i></button>
+    </div>
+    <div id="customSelectBody" style="max-height: 60vh; overflow-y: auto;"></div>
+  </div>
+</div>
+
+<!-- MODAL PANDUAN -->
+<div id="modalPanduan" class="modal-overlay" onclick="if(event.target===this) tutupPanduan()">
+  <div class="modal-content" style="text-align: left; padding: 0;">
+    <div class="panduan-header">
+      <h2>Panduan Tuwoto</h2>
+      <button onclick="tutupPanduan()" aria-label="Tutup" style="background:none; border:none; cursor:pointer; padding:4px; color:var(--teks);">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <div id="panduanBody" class="panduan-body"></div>
+    <div style="padding: 4px 16px 18px 16px;">
+      <button type="button" class="btn-submit" onclick="tutupPanduan(); mulaiTur();">Lihat tur singkat</button>
+      <button type="button" class="btn-cancel" onclick="tutupPanduan()">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL TUR PERTAMA KALI -->
+<div id="modalTur" class="modal-overlay">
+  <div class="modal-content" style="text-align: center;">
+    <div id="turIkon" class="tur-ikon"></div>
+    <div id="turJudul" class="tur-judul"></div>
+    <div id="turTeks" class="tur-teks"></div>
+    <div id="turTitik" class="tur-titik"></div>
+    <div class="tur-tombol">
+      <button type="button" class="btn-cancel" style="margin:0;" id="turLewati" onclick="selesaiTur()">Lewati</button>
+      <button type="button" class="btn-submit" style="margin:0;" id="turLanjut" onclick="turBerikut()">Lanjut</button>
+    </div>
+  </div>
+</div>
+
+<div id="modalFilter" class="modal-overlay" onclick="if(event.target===this) tutupFilter()">
+  <div class="modal-content">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+      <h2 style="margin:0;">Filter & Alat Peta</h2>
+      <button onclick="tutupFilter()" style="background:none; border:none; cursor:pointer;"><i data-lucide="x"></i></button>
+    </div>
+    <div style="text-align:left; margin-bottom:15px;">
+      <h4 style="font-size:12px; margin-bottom:10px;">Tampilkan Data</h4>
+      <label style="display:flex; justify-content:space-between; margin-bottom:8px; cursor:pointer;"><span>TPA (Tempat Pembuangan Akhir)</span> <input type="checkbox" id="toggleTps" checked onchange="renderSemua(currentFilter)"></label>
+      <label style="display:flex; justify-content:space-between; margin-bottom:8px; cursor:pointer;"><span>Tempat Sampah (RT/RW)</span> <input type="checkbox" id="toggleFasilitas" checked onchange="renderSemua(currentFilter)"></label>
+      <label style="display:flex; justify-content:space-between; margin-bottom:8px; cursor:pointer;"><span>Bank Sampah</span> <input type="checkbox" id="toggleBankSampah" checked onchange="renderSemua(currentFilter)"></label>
+      <label style="display:flex; justify-content:space-between; margin-bottom:8px; cursor:pointer;"><span>Laporan Selesai</span> <input type="checkbox" id="toggleSelesai" onchange="renderSemua(currentFilter)"></label>
+    </div>
+    <div style="text-align:left; margin-bottom:15px;">
+      <h4 style="font-size:12px; margin-bottom:10px;">Urutkan</h4>
+      <select id="sortSelect" style="display:none;">
+        <option value="default">Terbaru</option>
+        <option value="nama_asc">Nama (A-Z)</option>
+        <option value="kritis_tinggi">Paling Kritis</option>
+      </select>
+      <div class="custom-select-trigger" onclick="openCustomSelect('sortSelect', 'Urutkan Berdasarkan')" id="sortSelect_display">Terbaru</div>
+    </div>
+    <button type="button" class="btn-submit" onclick="tutupFilter()">Terapkan & Tutup</button>
+  </div>
+</div>
+
+<div id="modalHarga" class="modal-overlay" onclick="if(event.target===this) tutupHarga()">
+  <div class="modal-content" style="text-align: left;">
+    <h2 style="text-align: center;">Panduan Harga Sampah</h2>
+    <p style="font-size: 11px; color: var(--teks-muted); text-align:center; margin-bottom:15px;">Harga acuan rata-rata di Gorontalo.</p>
+    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px; margin-bottom:8px;">
+      <div style="display:flex; justify-content:space-between; font-weight:bold;"><span>Plastik (PET)</span><span>Rp 3.000 - Rp 4.000 /kg</span></div>
+    </div>
+    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px; margin-bottom:8px;">
+      <div style="display:flex; justify-content:space-between; font-weight:bold;"><span>Kardus / Kertas</span><span>Rp 1.500 - Rp 2.500 /kg</span></div>
+    </div>
+    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px; margin-bottom:15px;">
+      <div style="display:flex; justify-content:space-between; font-weight:bold;"><span>Kaleng / Logam</span><span>Rp 5.000 - Rp 8.000 /kg</span></div>
+    </div>
+    <button type="button" class="btn-cancel" onclick="tutupHarga()">Tutup</button>
+  </div>
+</div>
+
+<!-- MODAL DAFTAR BANK SAMPAH -->
+<div id="modalDaftarBank" class="modal-overlay" onclick="if(event.target===this) tutupDaftarBank()">
+  <div class="modal-content" style="text-align: left;">
+    <h2 style="text-align: center;">Daftarkan Bank Sampah</h2>
+    <form id="formDaftarBank">
+      <div class="form-group"><label>Nama Bank Sampah</label><input type="text" id="bankNama" required placeholder="Bank Sampah Melati"></div>
+      <div class="form-group"><label>Kecamatan</label><input type="text" id="bankKecamatan" list="listKecamatan" required placeholder="Pilih kecamatan"><small class="hint">Ketik atau pilih dari daftar saran.</small></div>
+      <div class="form-group"><label>Jam Operasional</label><input type="text" id="bankJam" required placeholder="Senin-Sabtu 08-16"></div>
+      <div class="form-group"><label>Kontak</label><input type="text" id="bankKontak" required placeholder="0812-xxxx"><small class="hint">Nomor yang bisa dihubungi warga.</small></div>
+      <div class="form-group"><label>Jenis Diterima</label><input type="text" id="bankJenis" required placeholder="Plastik, Kertas"><small class="hint">Pisahkan dengan koma.</small></div>
+
+      <div class="form-group">
+        <label>Lokasi</label>
+        <button type="button" id="bankLocBtn" onclick="ambilLokasiGPS_Bank()" style="width:100%; padding:12px; font-size:14px; background:#e0f2fe; color:#0369a1; border:1px solid #bae6fd; border-radius:8px; cursor:pointer; margin-top:4px; font-weight:bold;">Ambil Lokasi GPS</button>
+        <button type="button" id="bankPickMapBtn" onclick="mulaiPilihPeta_Bank()" style="width:100%; padding:12px; font-size:14px; background:#fdf4ff; color:#a21caf; border:1px solid #f5d0fe; border-radius:8px; cursor:pointer; margin-top:6px; font-weight:bold;">Pilih Manual di Peta</button>
+        <small class="hint">Ambil GPS saat berada di lokasi, atau pilih manual di peta lalu geser pin.</small>
+      </div>
+      <div class="form-group">
+        <label id="labelBankNamaJalan">Nama Jalan (Otomatis)</label>
+        <input type="text" id="bankNamaJalan" required placeholder="Mendeteksi lokasi..." readonly style="background:#e2e8f0; font-weight:bold; border:none;">
+        <small class="hint" id="hintBankNamaJalan"></small>
+      </div>
+      <div style="display:none;">
+        <input type="number" step="any" id="bankLat">
+        <input type="number" step="any" id="bankLng">
+      </div>
+
+      <button type="submit" class="btn-submit" id="btnKirimBank">Kirim</button>
+      <button type="button" class="btn-cancel" onclick="tutupDaftarBank()">Batal</button>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL DAFTAR TPA (KHUSUS ADMIN) -->
+<div id="modalDaftarTPS" class="modal-overlay" onclick="if(event.target===this) tutupDaftarTPS()">
+  <div class="modal-content" style="text-align: left;">
+    <h2 style="text-align: center;">Tambah Tempat Pembuangan Akhir (TPA)</h2>
+    <form id="formDaftarTPS">
+      <div class="form-group"><label>Nama Lokasi TPA</label><input type="text" id="tpsNamaAsli" required placeholder="Contoh: TPA Talumelito"></div>
+      <div class="form-group"><label>Kecamatan</label><input type="text" id="tpsKecamatan" list="listKecamatan" required placeholder="Pilih kecamatan"><small class="hint">Ketik atau pilih dari daftar saran.</small></div>
+      <div class="form-group">
+        <label>Ukuran TPA</label>
+        <select id="tpsUkuran" required>
+          <option value="Kecil">Kecil</option>
+          <option value="Sedang" selected>Sedang</option>
+          <option value="Besar">Besar</option>
+        </select>
+      </div>
+      
+      <div class="form-group">
+        <label>Lokasi</label>
+        <button type="button" id="tpsLocBtn" onclick="ambilLokasiGPS_TPS()" style="padding:12px; font-size:14px;">Ambil Lokasi GPS</button>
+        <button type="button" id="tpsPickMapBtn" onclick="mulaiPilihPeta_TPS()" style="padding:12px; font-size:14px; margin-top:6px;">Pilih Manual di Peta</button>
+        <small class="hint">Ambil GPS saat berada di lokasi, atau pilih manual di peta lalu geser pin.</small>
+      </div>
+      <div class="form-group">
+        <label id="labelTpsNamaJalan">Nama Jalan (Otomatis)</label>
+        <input type="text" id="tpsNamaJalan" required placeholder="Mendeteksi lokasi..." readonly style="background:#e2e8f0; font-weight:bold; border:none;">
+        <small class="hint" id="hintTpsNamaJalan"></small>
+      </div>
+      <div style="display:none;">
+        <input type="number" step="any" id="tpsLat">
+        <input type="number" step="any" id="tpsLng">
+      </div>
+
+      <div class="form-group"><label>Catatan Tambahan (Opsional)</label><input type="text" id="tpsCatatan" placeholder="Contoh: Buka 24 Jam"></div>
+      <button type="submit" class="btn-submit" id="btnKirimTPS">Simpan Data TPA</button>
+      <button type="button" class="btn-cancel" onclick="tutupDaftarTPS()">Batal</button>
+    </form>
+  </div>
+</div>
+
+<div id="modalConfirm" class="modal-overlay">
+  <div class="modal-content" style="max-width: 320px; padding: 25px 20px;">
+    <h2 id="confirmTitle">Konfirmasi</h2>
+    <p id="confirmMessage" style="font-size: 13px; margin-bottom: 20px;"></p>
+    <div style="display: flex; gap: 10px;">
+      <button type="button" class="btn-cancel" style="margin: 0; padding: 10px;" onclick="tutupConfirm()">Batal</button>
+      <button type="button" class="btn-submit" style="margin: 0; padding: 10px; background: var(--merah);" onclick="eksekusiConfirm()">Ya</button>
+    </div>
+  </div>
+</div>
+
+<div id="modalLapor" class="modal-overlay">
+  <div class="modal-content" style="text-align: left;">
+    <h2 style="text-align: center;" id="judulForm">Lapor Cepat</h2>
+    <p style="text-align:center; margin:-8px 0 12px 0;"><a href="#" onclick="bukaPanduan('lapor'); return false;" style="font-size:12px; color:#0369a1; font-weight:700;">Cara mengisi laporan</a></p>
+    <form id="formLaporan">
+      <input type="hidden" id="editId" value="">
+      
+      <!-- KATEGORI DROPDOWN (HANYA MUNCUL UNTUK ADMIN) -->
+      <div class="form-group" id="divKategoriAdmin" style="display:none;">
+        <label>Kategori Data (Admin)</label>
+        <select id="inKategori" style="display:none;">
+          <option value="krisis">Krisis Sampah</option>
+          <option value="fasilitas">Tambah Tempat Sampah</option>
+          <option value="tps" style="display:none;">TPA</option>
+        </select>
+        <div class="custom-select-trigger" onclick="openCustomSelect('inKategori', 'Pilih Kategori')" id="inKategori_display">Krisis Sampah</div>
+      </div>
+
+      <!-- FOTO BUKTI: AMBIL FOTO LANGSUNG ATAU PILIH DARI GALERI -->
+      <div class="form-group">
+        <label>Foto Bukti <span id="labelFotoWajib" style="color:red;">(Wajib)</span></label>
+        <input type="file" id="inFoto" accept="image/*" style="display:none;">
+        <input type="file" id="inFotoKamera" accept="image/*" capture="environment" style="display:none;">
+        <div style="display:flex; gap:8px;">
+          <button type="button" onclick="document.getElementById('inFotoKamera').click()" style="flex:1; padding:12px 8px; background:#e0f2fe; color:#0369a1; border:1px solid #bae6fd; border-radius:8px; font-size:13px; font-weight:bold; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+            Ambil Foto
+          </button>
+          <button type="button" onclick="document.getElementById('inFoto').click()" style="flex:1; padding:12px 8px; background:#fdf4ff; color:#a21caf; border:1px solid #f5d0fe; border-radius:8px; font-size:13px; font-weight:bold; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+            Pilih dari Galeri
+          </button>
+        </div>
+        <div id="previewFotoBox" style="display:none; margin-top:8px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:8px; align-items:center; gap:10px;">
+          <img id="previewFoto" alt="Pratinjau foto" style="width:64px; height:64px; object-fit:cover; border-radius:8px; background:#e2e8f0;">
+          <div style="flex:1; min-width:0;">
+            <div id="namaFotoTerpilih" style="font-size:12px; font-weight:700; color:var(--teks); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></div>
+            <div style="font-size:11px; color:var(--teks-muted);">Foto siap dikirim</div>
+          </div>
+          <button type="button" onclick="resetFoto()" style="background:#fee2e2; color:#991b1b; border:1px solid #fecaca; padding:6px 10px; border-radius:8px; font-size:11px; font-weight:bold; cursor:pointer;">Hapus</button>
+        </div>
+        <small class="hint">Foto dari jarak 2-3 meter agar seluruh tumpukan dan sekitarnya terlihat.</small>
+        <small id="infoFotoLama" style="display:none; color:#64748b; font-size:11px;">Biarkan kosong jika tidak ganti foto.</small>
+      </div>
+
+      <div class="form-group">
+        <label>Lokasi</label>
+        <button type="button" id="locBtn" onclick="ambilLokasiGPS()" style="padding:12px; font-size:14px;">Ambil Lokasi GPS</button>
+        <button type="button" id="pickMapBtn" onclick="mulaiPilihPeta()" style="padding:12px; font-size:14px; margin-top:6px;">Pilih Manual di Peta</button>
+        <small class="hint">Ambil GPS saat berada di lokasi, atau pilih manual di peta lalu geser pin.</small>
+      </div>
+      <div class="form-group">
+        <label id="labelInNama">Nama Jalan (Otomatis)</label>
+        <input type="text" id="inNama" required placeholder="Mendeteksi lokasi..." readonly style="background:#e2e8f0; font-weight:bold; border:none;">
+        <small class="hint" id="hintInNama"></small>
+      </div>
+      <div style="display:none;">
+        <input type="number" step="any" id="inLat">
+        <input type="number" step="any" id="inLng">
+        <input type="text" id="inKecamatan">
+        <input type="text" id="inWilayah" value="Kota Gorontalo">
+        <input type="text" id="inStatus" value="Belum Ditangani">
+      </div>
+      
+      <!-- Tampilan Form Krisis -->
+      <div id="divKrisisFields">
+        <div class="form-group" id="divJenisSampah">
+          <label>Jenis Sampah (Opsional)</label>
+          <select id="inJenis" style="display:none;">
+            <option value="Campuran">Pilih jika tahu</option>
+            <option value="Plastik">Plastik</option>
+            <option value="Kertas & Kardus">Kertas & Kardus</option>
+            <option value="Logam & Kaleng">Logam & Kaleng</option>
+            <option value="Kaca">Kaca</option>
+            <option value="Elektronik (E-Waste)">Elektronik (E-Waste)</option>
+            <option value="Karet">Karet</option>
+          </select>
+          <div class="custom-select-trigger" onclick="openCustomSelect('inJenis', 'Pilih Jenis Sampah')" id="inJenis_display">Campuran (Default)</div>
+          <small class="hint">Pilih jenis yang paling banyak. Biarkan Campuran jika tidak tahu.</small>
+        </div>
+        <div class="form-group" id="divKritis">
+          <label id="labelKritis">Ukuran tumpukan</label>
+          <select id="inKritis" style="display:none;">
+            <option value="Kecil">Kecil (1-2 karung)</option>
+            <option value="Sedang" selected>Sedang (setinggi lutut)</option>
+            <option value="Besar">Besar (lebih besar dari motor)</option>
+          </select>
+          <div class="custom-select-trigger" onclick="openCustomSelect('inKritis', 'Pilih Ukuran')" id="inKritis_display">Sedang (setinggi lutut)</div>
+          <div class="hint-ukuran" id="hintUkuran"></div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Catatan</label>
+        <textarea id="inCatatan" placeholder="Contoh: Sudah 3 hari"></textarea>
+        <small class="hint">Tulis sudah berapa lama, apakah berbau, atau dibakar.</small>
+      </div>
+      <button type="submit" class="btn-submit" id="btnKirimLaporan" style="padding:15px;">Kirim Laporan Sekarang</button>
+      <button type="button" class="btn-cancel" onclick="tutupModal()">Batal</button>
+    </form>
+  </div>
+</div>
+
+<div id="modalLacak" class="modal-overlay">
+  <div class="modal-content" style="text-align: left;">
+    <h2 style="text-align: center;">Lacak Status Laporan</h2>
+    <div class="form-group"><input type="text" id="inCariLaporan" placeholder="Nama lokasi" style="text-align:center;"></div>
+    <button type="button" class="btn-submit" onclick="prosesLacak()">Cari</button>
+    <button type="button" class="btn-cancel" onclick="tutupLacak()">Batal</button>
+    <div id="hasilLacak" style="margin-top: 15px;"></div>
+  </div>
+</div>
+
+<div id="modalEdukasi" class="modal-overlay" onclick="if(event.target===this) tutupEdukasi()">
+  <div class="modal-content">
+    <div class="edu-header" id="eduHeader">
+      <button class="edu-close-btn" onclick="tutupEdukasi()">X</button>
+      <span id="eduIcon" class="edu-header-icon">💡</span>
+      <div id="eduTitle" class="edu-header-title">Memuat...</div>
+    </div>
+    <div class="edu-body">
+      <div class="edu-section">
+        <div class="edu-section-title" style="color: #f59e0b;">Fakta Terurai</div>
+        <div id="eduFakta" class="edu-section-text">...</div>
+      </div>
+      <div class="edu-section">
+        <div class="edu-section-title" style="color: #ef4444;">Dampak Buruk</div>
+        <div id="eduDampak" class="edu-section-text">...</div>
+      </div>
+      <div class="edu-section">
+        <div class="edu-section-title" style="color: #10b981;">Solusi</div>
+        <div id="eduSolusi" class="edu-section-text">...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="modalQR" class="modal-overlay">
+  <div class="modal-content">
+    <h2>Scan Aplikasi Tuwoto</h2>
+    <div id="qrcode"></div>
+    <button type="button" class="btn-cancel" onclick="tutupQR()">Tutup</button>
+  </div>
+</div>
+
+<div id="toastContainer" class="toast-container"></div>
+<datalist id="listKecamatan"></datalist>
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script src="https://unpkg.com/leaflet.heat/dist/leaflet-heat.js"></script>
+<script src="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.js"></script>
+<script src="https://unpkg.com/leaflet.locatecontrol@0.79.0/dist/L.Control.Locate.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+const SUPABASE_URL = 'https://jhetrpqhcytlyqyvfvla.supabase.co'; 
+const SUPABASE_KEY = 'sb_publishable_IuPMT8dpVh7NtXkGTwPHLA_cUbkUuB1';
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// Aturan tingkat kekritisan otomatis (ubah angka di sini jika dosen punya acuan lain)
+const RADIUS_KEPADATAN_M = 100; // radius sekitar titik, dalam meter
+const MIN_TITIK_NAIK = 3;       // jumlah titik aktif (termasuk laporan ini) agar tingkat naik satu
+
+const listKecamatanGorontalo = ["Kota Barat", "Kota Selatan", "Kota Timur", "Kota Utara", "Dungingi", "Kota Tengah", "Sipatana", "Dumbo Raya", "Hulonthalangi", "Limboto", "Limboto Barat", "Telaga", "Telaga Biru", "Tilango", "Batudaa", "Batudaa Pantai", "Bongomeme", "Tabongo", "Dungaliyo", "Pulubala", "Tibawa", "Boliyohuto", "Mootilango", "Tolangohula", "Asparaga", "Bilato", "Biluhu", "Talaga Jaya"];
+
+const edukasiSampah = {
+  "Plastik": { icon: "🥤", title: "Plastik", color: "#2563eb", fakta: "Butuh <b>400-1000 tahun</b> untuk terurai.", dampak: "Mencemari laut, mematikan biota laut, dan menjadi mikroplastik.", solusi: "Gunakan tas kain, kurangi sedotan, pilah botol untuk Bank Sampah." },
+  "Kertas & Kardus": { icon: "📦", title: "Kertas", color: "#d97706", fakta: "Butuh <b>2-6 bulan</b> untuk terurai.", dampak: "Menghasilkan gas metana jika tertimbun dan membusuk.", solusi: "Jaga kardus tetap kering, ikat rapi untuk didaur ulang." },
+  "Logam & Kaleng": { icon: "🥫", title: "Logam", color: "#475569", fakta: "Butuh <b>80-200 tahun</b>, tapi 100% bisa didaur ulang.", dampak: "Tajam dan berkarat, melukai satwa liar.", solusi: "Sangat berharga! Kumpulkan dan jual ke pengepul." },
+  "Kaca": { icon: "🍾", title: "Kaca", color: "#0ea5e9", fakta: "Secara alami <b>TIDAK TERURAI</b>, tapi bisa didaur ulang terus.", dampak: "Pecahan berbahaya, memantulkan cahaya memicu kebakaran.", solusi: "Bungkus pecahan dengan koran. Serahkan botol utuh ke Bank Sampah." },
+  "Elektronik (E-Waste)": { icon: "🔋", title: "E-Waste", color: "#ef4444", fakta: "Mengandung logam berat berbahaya (Merkuri, Timbal).", dampak: "Meracuni tanah dan air tanah.", solusi: "JANGAN buang ke tong biasa! Serahkan ke fasilitas E-Waste." },
+  "Karet": { icon: "🛞", title: "Karet", color: "#334155", fakta: "Butuh <b>50-80 tahun</b> untuk terurai.", dampak: "Sarang nyamuk, asap beracun jika dibakar.", solusi: "Serahkan ke pengrajin untuk jadi pot atau kursi." },
+  "Campuran": { icon: "🗑️", title: "Campuran", color: "#8b5cf6", fakta: "Sulit didaur ulang, berakhir di TPA.", dampak: "Bau busuk, air lindi merusak tanah.", solusi: "Mulai pilah sampah dari rumah." }
+};
+
+let votedIds = new Set();
+const svgTrash = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>`;
+const svgBank = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 20 7 4 7"/><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/></svg>`;
+const svgTpa = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 8.35V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.35A2 2 0 0 1 3.26 6.5l8-3.2a2 2 0 0 1 1.48 0l8 3.2A2 2 0 0 1 22 8.35Z"/><path d="M6 18h12"/><path d="M6 14h12"/></svg>`;
+const waIcon = `<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884"/></svg>`;
+
+let currentUser = null, currentUserPoints = 0, currentUserRole = 'warga', confirmCallback = null, dataTitik = [], markerMap = new Map(), nonClusterMarkers = [], isAdmin = false, tempMarker = null, routingControl = null, myChart = null, currentFilter = 'all', currentSearch = '', currentSort = 'default', currentTab = 'lokasi';
+
+const map = L.map('map', { zoomControl: false }).setView([0.543, 123.056], 14);
+L.control.zoom({ position: 'bottomright' }).addTo(map);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap', maxZoom: 19 }).addTo(map);
+
+if (typeof L.control.locate === 'function') {
+  L.control.locate({ position: 'topright', strings: { title: "Lokasi Saya" }, locateOptions: { enableHighAccuracy: true } }).addTo(map);
+}
+
+// TRIK ANTI-GAGAL: Suntikkan Tombol QR Langsung ke Elemen Kontainer Leaflet
+setTimeout(function() {
+  const leafletTopRight = document.querySelector('.leaflet-top.leaflet-right');
+  if (leafletTopRight && !document.querySelector('.qr-control-btn')) {
+    const qrContainer = document.createElement('div');
+    qrContainer.className = 'leaflet-control qr-control-btn';
+    qrContainer.title = 'Scan QR Aplikasi';
+    qrContainer.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg>';
+    qrContainer.addEventListener('click', function(e) { e.stopPropagation(); bukaQR(); });
+    leafletTopRight.appendChild(qrContainer);
+  }
+}, 500);
+
+const cluster = L.markerClusterGroup({ showCoverageOnHover: false, maxClusterRadius: 40 });
+const datalistKec = document.getElementById('listKecamatan');
+if (datalistKec) {
+  listKecamatanGorontalo.forEach(function(kec) {
+    let option = document.createElement('option'); option.value = kec; datalistKec.appendChild(option);
+  });
+}
+
+// ============ FORCE REFRESH ============
+async function forceRefreshApp() {
+  const btn = document.querySelector('.btn-refresh-tuwoto');
+  if (btn) btn.classList.add('spinning');
+  showToast("Memuat ulang aplikasi...", "info");
+  if ('caches' in window) {
+    try { const cacheNames = await caches.keys(); await Promise.all(cacheNames.map(name => caches.delete(name))); } catch (e) {}
+  }
+  if ('serviceWorker' in navigator) {
+    try { const registrations = await navigator.serviceWorker.getRegistrations(); await Promise.all(registrations.map(reg => reg.unregister())); } catch (e) {}
+  }
+  setTimeout(function() { window.location.href = window.location.pathname + '?t=' + new Date().getTime(); }, 1000);
+}
+
+// ============ PANDUAN & TUR ============
+function ikonSvg(isi, ukuran) {
+  const u = ukuran || 22;
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="' + u + '" height="' + u + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' + isi + '</svg>';
+}
+const IKON_ISI = {
+  pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+  kamera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+  orang: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  hp: '<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>',
+  medali: '<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>',
+  cari: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  bank: '<polygon points="12 2 20 7 4 7"/><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/>',
+  lapisan: '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
+  mata: '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>'
+};
+
+function dapatkanPanduan() {
+  return [
+    { id: 'peta', ikon: 'pin', warna: '#0369a1', bg: '#e0f2fe', judul: 'Membaca peta', butir: [
+      'Ikon gedung biru: TPA (tempat pembuangan akhir).',
+      'Ikon tong abu-abu: tempat sampah di RT/RW.',
+      'Ikon bank hijau: bank sampah.',
+      '<span class="dot" style="background:#ef4444"></span><span class="dot" style="background:#f59e0b"></span><span class="dot" style="background:#10b981"></span>Titik berdenyut merah, kuning, hijau: laporan tumpukan sampah dengan tingkat Tinggi, Sedang, Rendah.',
+      '<span class="dot" style="background:#94a3b8"></span>Titik abu-abu polos: laporan Anda yang menunggu persetujuan admin.',
+      'Ketuk ikon untuk melihat foto, rute, dan tombol bagikan.'
+    ]},
+    { id: 'akun', ikon: 'orang', warna: '#047857', bg: '#ecfdf5', judul: 'Daftar dan masuk', butir: [
+      'Buka tab Profil.',
+      'Isi email aktif dan password minimal 6 karakter.',
+      'Tekan Buat Akun Baru. Jika muncul permintaan konfirmasi, buka email Anda dan tekan tautan konfirmasinya.',
+      'Setelah itu tekan Masuk. Akun diperlukan untuk mengumpulkan poin dan lencana.'
+    ]},
+    { id: 'lapor', ikon: 'kamera', warna: '#b91c1c', bg: '#fee2e2', judul: 'Cara melapor tumpukan sampah', butir: [
+      'Tekan tombol merah Lapor.',
+      'Foto bukti: tekan Ambil Foto untuk memotret langsung, atau Pilih dari Galeri. Ambil dari jarak 2-3 meter agar seluruh tumpukan dan sekitarnya terlihat.',
+      'Lokasi: tekan Ambil Lokasi GPS saat berada di lokasi, atau Pilih Manual di Peta lalu geser pin.',
+      'Jenis sampah: pilih yang paling banyak, atau biarkan Campuran jika tidak tahu.',
+      'Ukuran tumpukan: pilih Kecil, Sedang, atau Besar (lihat bagian berikutnya).',
+      'Catatan: tulis sudah berapa lama, apakah berbau, atau dibakar.',
+      'Tekan Kirim Laporan Sekarang. Laporan tampil di peta setelah disetujui admin.',
+      'Masuk ke akun lebih dulu agar laporan Anda mendapat poin.'
+    ]},
+    { id: 'ukuran', ikon: 'lapisan', warna: '#b45309', bg: '#fffbeb', judul: 'Ukuran tumpukan dan tingkat', butir: [
+      '<b>Kecil:</b> sekitar 1-2 karung, tidak menghalangi jalan.',
+      '<b>Sedang:</b> setinggi lutut, sekitar 5-10 karung, mulai berbau atau menutup sebagian bahu jalan.',
+      '<b>Besar:</b> lebih besar dari satu motor, atau menutup jalan atau saluran air.',
+      'Tingkat Rendah, Sedang, atau Tinggi dihitung otomatis: Kecil menjadi Rendah, Sedang menjadi Sedang, Besar menjadi Tinggi.',
+      'Jika ada ' + MIN_TITIK_NAIK + ' titik aktif atau lebih dalam radius ' + RADIUS_KEPADATAN_M + ' meter (termasuk laporan Anda), tingkatnya naik satu tingkat.'
+    ]},
+    { id: 'dukung', ikon: 'mata', warna: '#a21caf', bg: '#fdf4ff', judul: 'Saya juga melihat ini', butir: [
+      'Jika tumpukan sudah dilaporkan orang lain, ketuk titiknya di peta lalu tekan tombol Saya Juga Melihat Ini.',
+      'Cara ini lebih baik daripada membuat laporan baru untuk tumpukan yang sama.'
+    ]},
+    { id: 'cari', ikon: 'cari', warna: '#0369a1', bg: '#e0f2fe', judul: 'Cari TPA, Cari Bank, Lacak, Harga', butir: [
+      'Cari TPA dan Cari Bank menunjukkan yang terdekat dari posisi Anda.',
+      'Lacak: ketik nama lokasi untuk melihat status laporan.',
+      'Harga Sampah: harga acuan sampah yang bisa dijual.'
+    ]},
+    { id: 'bank', ikon: 'bank', warna: '#047857', bg: '#ecfdf5', judul: 'Daftar bank sampah', butir: [
+      'Tekan Daftar Bank, isi nama, kecamatan, jam, kontak, dan jenis sampah yang diterima.',
+      'Ambil lokasi dengan GPS atau pilih manual di peta.',
+      'Tekan Kirim. Data tampil setelah diverifikasi admin.'
+    ]},
+    { id: 'poin', ikon: 'medali', warna: '#b45309', bg: '#fffbeb', judul: 'Poin dan lencana', butir: [
+      'Setiap laporan yang dikirim saat Anda masuk akun mendapat 10 poin.',
+      'Level: Tunas (sampai 50 poin), Pemilah (150), Penggerak (300), Penjaga (500), lalu Pelestari.'
+    ]},
+    { id: 'pasang', ikon: 'hp', warna: '#334155', bg: '#f1f5f9', judul: 'Pasang ke layar utama', butir: [
+      'Android (Chrome): ketuk titik tiga di pojok kanan atas, lalu pilih Tambahkan ke layar utama atau Instal aplikasi.',
+      'iPhone (Safari): ketuk tombol Bagikan, lalu pilih Tambahkan ke Layar Utama.',
+      'Jika tampilan tidak sesuai atau belum terbaru, tekan tombol refresh hijau di bagian atas.'
+    ]}
+  ];
+}
+
+function bukaPanduan(idBagian) {
+  const body = document.getElementById('panduanBody');
+  body.innerHTML = dapatkanPanduan().map(function(b) {
+    return '<div class="panduan-item" id="panduan-' + b.id + '"><h3><span class="panduan-ikon" style="background:' + b.bg + '; color:' + b.warna + ';">' + ikonSvg(IKON_ISI[b.ikon], 18) + '</span>' + b.judul + '</h3><ul>' + b.butir.map(function(x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>';
+  }).join('');
+  document.getElementById('modalPanduan').style.display = 'flex';
+  if (typeof idBagian === 'string' && idBagian) {
+    setTimeout(function() { const el = document.getElementById('panduan-' + idBagian); if (el) el.scrollIntoView({ block: 'start' }); }, 50);
+  }
+}
+function tutupPanduan() { document.getElementById('modalPanduan').style.display = 'none'; }
+
+let turIndex = 0;
+function dapatkanTur() {
+  return [
+    { ikon: 'pin', warna: '#0369a1', bg: '#e0f2fe', judul: 'Selamat datang di Tuwoto', teks: 'Tuwoto menunjukkan TPA, tempat sampah, bank sampah, dan titik tumpukan sampah di sekitar Gorontalo.' },
+    { ikon: 'kamera', warna: '#b91c1c', bg: '#fee2e2', judul: 'Lapor tumpukan sampah', teks: 'Tekan tombol merah Lapor, ambil foto dan lokasi, pilih ukuran tumpukan, lalu kirim.' },
+    { ikon: 'lapisan', warna: '#b45309', bg: '#fffbeb', judul: 'Baca warna di peta', teks: '<span class="dot" style="background:#ef4444"></span>Merah: Tinggi &nbsp; <span class="dot" style="background:#f59e0b"></span>Kuning: Sedang &nbsp; <span class="dot" style="background:#10b981"></span>Hijau: Rendah<br><span class="dot" style="background:#94a3b8"></span>Abu-abu: menunggu persetujuan admin' },
+    { ikon: 'orang', warna: '#047857', bg: '#ecfdf5', judul: 'Masuk untuk mendapat poin', teks: 'Buat akun di tab Profil untuk mengumpulkan poin dan lencana. Panduan lengkap selalu tersedia di tombol tanda tanya di bagian atas.' }
+  ];
+}
+function tampilkanTur() {
+  const t = dapatkanTur(); const s = t[turIndex];
+  const ikonEl = document.getElementById('turIkon');
+  ikonEl.style.background = s.bg; ikonEl.style.color = s.warna; ikonEl.innerHTML = ikonSvg(IKON_ISI[s.ikon], 36);
+  document.getElementById('turJudul').innerText = s.judul;
+  document.getElementById('turTeks').innerHTML = s.teks;
   document.getElementById('turTitik').innerHTML = t.map(function(x, i) { return '<span class="' + (i === turIndex ? 'aktif' : '') + '"></span>'; }).join('');
   document.getElementById('turLanjut').innerText = (turIndex === t.length - 1) ? 'Mulai' : 'Lanjut';
   document.getElementById('turLewati').style.display = (turIndex === t.length - 1) ? 'none' : 'block';
@@ -1663,63 +2163,21 @@ function cekTurPertama() {
 // ============ FUNGSI EDUKASI ============
 function generateEduGrid() {
   const grid = document.getElementById('eduGrid'); grid.innerHTML = '';
-
-  // Kartu panduan memilah di bagian atas
-  const intro = document.createElement('div');
-  intro.style.cssText = 'grid-column:1 / -1; background:white; border:1px solid #e2e8f0; border-radius:12px; padding:14px;';
-  intro.innerHTML = '<div style="font-size:13px; font-weight:800; margin-bottom:8px; color:#0f172a;">Cara Memilah Sampah di Rumah</div>' +
-    '<ol style="margin:0; padding-left:18px; font-size:12.5px; line-height:1.6; color:#475569;">' +
-    '<li>Sediakan wadah terpisah: organik, daur ulang, residu, dan B3.</li>' +
-    '<li>Pilah sejak dari sumber, saat membuang, bukan setelah menumpuk.</li>' +
-    '<li>Bersihkan dan keringkan sampah yang akan didaur ulang.</li>' +
-    '<li>Setor ke Bank Sampah, jadikan kompos, atau buang ke tempat sampah sesuai kelompoknya.</li></ol>' +
-    '<div style="font-size:11px; color:#64748b; margin-top:8px;">Ketuk kartu di bawah untuk melihat contoh dan cara memilah tiap jenis.</div>';
-  grid.appendChild(intro);
-
-  // Kartu dikelompokkan per kelompok sampah
-  Object.keys(KELOMPOK_EDU).forEach(function(kel) {
-    const info = KELOMPOK_EDU[kel];
-    const keys = Object.keys(edukasiSampah).filter(function(k) { return edukasiSampah[k].kelompok === kel; });
-    if (keys.length === 0) return;
-    const h = document.createElement('div');
-    h.style.cssText = 'grid-column:1 / -1; margin-top:6px;';
-    h.innerHTML = '<div style="display:flex; align-items:center; gap:6px; font-size:12px; font-weight:800; color:' + info.warna + ';"><span style="width:10px; height:10px; border-radius:50%; background:' + info.warna + ';"></span>' + info.judul + '</div>' +
-      '<div style="font-size:11px; color:#64748b; margin-top:2px;">' + info.ket + '</div>';
-    grid.appendChild(h);
-    keys.forEach(function(key) {
-      const data = edukasiSampah[key];
-      const card = document.createElement('div'); card.className = 'edu-card';
-      card.style.borderTop = '3px solid ' + data.color;
-      card.onclick = function() { bukaEdukasi(key); };
-      card.innerHTML = '<span class="edu-card-icon">' + data.icon + '</span><div class="edu-card-title">' + data.title + '</div>';
-      grid.appendChild(card);
-    });
-  });
+  for (let key in edukasiSampah) {
+    let data = edukasiSampah[key];
+    let card = document.createElement('div'); card.className = 'edu-card';
+    card.onclick = function() { bukaEdukasi(key); };
+    card.innerHTML = '<span class="edu-card-icon">' + data.icon + '</span><div class="edu-card-title">' + data.title + '</div>';
+    grid.appendChild(card);
+  }
 }
-
-function daftarHTML(arr, tipe) {
-  return '<' + tipe + ' style="margin:0; padding-left:18px;">' + arr.map(function(x) { return '<li style="margin-bottom:4px;">' + x + '</li>'; }).join('') + '</' + tipe + '>';
-}
-
 function bukaEdukasi(jenisSampah) {
   let key = jenisSampah;
   if (!edukasiSampah[key]) {
-      if (jenisSampah.includes("Organik")) key = "Organik"; else if (jenisSampah.includes("Plastik")) key = "Plastik"; else if (jenisSampah.includes("Kertas") || jenisSampah.includes("Kardus")) key = "Kertas & Kardus"; else if (jenisSampah.includes("Logam") || jenisSampah.includes("Kaleng")) key = "Logam & Kaleng"; else if (jenisSampah.includes("Kaca")) key = "Kaca"; else if (jenisSampah.includes("Elektronik") || jenisSampah.includes("E-Waste")) key = "Elektronik (E-Waste)"; else if (jenisSampah.includes("B3") || jenisSampah.includes("Baterai")) key = "B3 Rumah Tangga"; else if (jenisSampah.includes("Karet")) key = "Karet"; else if (jenisSampah.includes("Residu")) key = "Residu"; else key = "Campuran";
+      if (jenisSampah.includes("Plastik")) key = "Plastik"; else if (jenisSampah.includes("Kertas") || jenisSampah.includes("Kardus")) key = "Kertas & Kardus"; else if (jenisSampah.includes("Logam") || jenisSampah.includes("Kaleng")) key = "Logam & Kaleng"; else if (jenisSampah.includes("Kaca")) key = "Kaca"; else if (jenisSampah.includes("Elektronik") || jenisSampah.includes("E-Waste")) key = "Elektronik (E-Waste)"; else if (jenisSampah.includes("Karet")) key = "Karet"; else key = "Campuran";
   }
   const data = edukasiSampah[key]; if (!data) return;
-  const kel = KELOMPOK_EDU[data.kelompok] || KELOMPOK_EDU["Umum"];
-  document.getElementById('eduHeader').style.background = data.color;
-  document.getElementById('eduIcon').innerText = data.icon;
-  document.getElementById('eduTitle').innerText = data.title;
-  document.getElementById('eduKelompok').innerText = kel.judul;
-  document.getElementById('eduContoh').innerHTML = data.contoh;
-  document.getElementById('eduPilah').innerHTML = daftarHTML(data.pilah, 'ol');
-  document.getElementById('eduJangan').innerHTML = daftarHTML(data.jangan, 'ul');
-  document.getElementById('eduFakta').innerHTML = data.fakta;
-  document.getElementById('eduDampak').innerHTML = data.dampak;
-  document.getElementById('eduSolusi').innerHTML = data.solusi;
-  const kotak = document.querySelector('#modalEdukasi .modal-content'); if (kotak) kotak.scrollTop = 0;
-  document.getElementById('modalEdukasi').style.display = 'flex';
+  document.getElementById('eduHeader').style.background = data.color; document.getElementById('eduIcon').innerText = data.icon; document.getElementById('eduTitle').innerText = data.title; document.getElementById('eduFakta').innerHTML = data.fakta; document.getElementById('eduDampak').innerHTML = data.dampak; document.getElementById('eduSolusi').innerHTML = data.solusi; document.getElementById('modalEdukasi').style.display = 'flex';
 }
 function tutupEdukasi() { document.getElementById('modalEdukasi').style.display = 'none'; }
 
