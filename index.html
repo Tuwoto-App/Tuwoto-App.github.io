@@ -792,11 +792,11 @@
         <div class="form-group" id="divKritis">
           <label id="labelKritis">Ukuran tumpukan</label>
           <select id="inKritis" style="display:none;">
-            <option value="Kecil">Kecil (1-2 karung)</option>
-            <option value="Sedang" selected>Sedang (setinggi lutut)</option>
-            <option value="Besar">Besar (lebih besar dari motor)</option>
+            <option value="Kecil">Kecil (sekitar 1-2 tas kresek kecil)</option>
+            <option value="Sedang" selected>Sedang (1-2 karung)</option>
+            <option value="Besar">Besar (lebih dari 3 karung)</option>
           </select>
-          <div class="custom-select-trigger" onclick="openCustomSelect('inKritis', 'Pilih Ukuran')" id="inKritis_display">Sedang (setinggi lutut)</div>
+          <div class="custom-select-trigger" onclick="openCustomSelect('inKritis', 'Pilih Ukuran')" id="inKritis_display">Sedang (1-2 karung)</div>
           <div class="hint-ukuran" id="hintUkuran"></div>
         </div>
       </div>
@@ -1290,11 +1290,11 @@ function tampilkanTur() {
         <div class="form-group" id="divKritis">
           <label id="labelKritis">Ukuran tumpukan</label>
           <select id="inKritis" style="display:none;">
-            <option value="Kecil">Kecil (1-2 karung)</option>
-            <option value="Sedang" selected>Sedang (setinggi lutut)</option>
-            <option value="Besar">Besar (lebih besar dari motor)</option>
+            <option value="Kecil">Kecil (sekitar 1-2 tas kresek kecil)</option>
+            <option value="Sedang" selected>Sedang (1-2 karung)</option>
+            <option value="Besar">Besar (lebih dari 3 karung)</option>
           </select>
-          <div class="custom-select-trigger" onclick="openCustomSelect('inKritis', 'Pilih Ukuran')" id="inKritis_display">Sedang (setinggi lutut)</div>
+          <div class="custom-select-trigger" onclick="openCustomSelect('inKritis', 'Pilih Ukuran')" id="inKritis_display">Sedang (1-2 karung)</div>
           <div class="hint-ukuran" id="hintUkuran"></div>
         </div>
       </div>
@@ -2085,9 +2085,9 @@ function dapatkanPanduan() {
       'Masuk ke akun lebih dulu agar laporan Anda mendapat poin.'
     ]},
     { id: 'ukuran', ikon: 'lapisan', warna: '#b45309', bg: '#fffbeb', judul: 'Ukuran tumpukan dan tingkat', butir: [
-      '<b>Kecil:</b> sekitar 1-2 karung, tidak menghalangi jalan.',
-      '<b>Sedang:</b> setinggi lutut, sekitar 5-10 karung, mulai berbau atau menutup sebagian bahu jalan.',
-      '<b>Besar:</b> lebih besar dari satu motor, atau menutup jalan atau saluran air.',
+      '<b>Kecil:</b> sekitar 1-2 tas kresek kecil, tidak menghalangi jalan.',
+      '<b>Sedang:</b> 1-2 karung, mulai berbau atau menutup sebagian bahu jalan.',
+      '<b>Besar:</b> lebih dari 3 karung, atau menutup jalan atau saluran air.',
       'Tingkat Rendah, Sedang, atau Tinggi dihitung otomatis: Kecil menjadi Rendah, Sedang menjadi Sedang, Besar menjadi Tinggi.',
       'Jika ada ' + MIN_TITIK_NAIK + ' titik aktif atau lebih dalam radius ' + RADIUS_KEPADATAN_M + ' meter (termasuk laporan Anda), tingkatnya naik satu tingkat.'
     ]},
